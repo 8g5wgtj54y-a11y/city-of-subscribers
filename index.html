@@ -157,6 +157,7 @@ controls.target.set(h.x,1,h.z);
 camera.position.set(h.x+9,8,h.z+11);
 message.textContent='🏡 Для демонстрации найден участок для @'+value+'. Общая база пока не подключена.';
 }
+window.findHouse = findHouse;
 document.getElementById('nickname').addEventListener('keydown',e=>{
 if(e.key==='Enter')findHouse();
 });
