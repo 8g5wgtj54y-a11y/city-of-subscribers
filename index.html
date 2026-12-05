@@ -5,6 +5,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Сказочный город подписчиков</title>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#10172b;color:white;font-family:Arial,sans-serif}
@@ -29,17 +37,14 @@ footer{text-align:center;padding:10px;font-size:13px;color:#c5d0e8}
 <div class="counter">🏠 Жителей: <b id="count">120</b></div>
 <div class="counter">🌳 Наш город растёт!</div>
 <input id="nickname" placeholder="Введи свой никнейм">
-<button onclick="findHouse()">Найти мой дом</button>
-<div id="message">Добро пожаловать! Исследуй город.</div>
 </div>
 <div id="scene"></div>
 <footer>Зажми левую кнопку мыши и двигай, чтобы вращать город · Колёсико — масштаб</footer>
 
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
-
-const container=document.getElementById('scene');
+import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+const container = document.getElementById('scene');
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x9bd9ed);
 scene.fog=new THREE.Fog(0x9bd9ed,65,150);
