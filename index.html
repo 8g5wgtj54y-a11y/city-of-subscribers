@@ -7,168 +7,257 @@
 <title>Город подписчиков — 3D</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101b32;color:white;font-family:Arial,sans-serif}
-header{text-align:center;padding:22px 12px;background:linear-gradient(120deg,#087f8c,#27b99a)}
-h1{margin:0 0 8px;font-size:clamp(24px,5vw,38px)}
-header p{margin:0;font-size:14px}
-.info{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;padding:14px}
-.counter{background:#203654;padding:12px 20px;border-radius:14px;font-weight:bold}
-#city{width:100%;height:68vh;min-height:430px;display:block;touch-action:none}
-.help{text-align:center;color:#c5d5e8;padding:8px 15px 24px;font-size:14px}
+body{margin:0;overflow:hidden;background:#101b2c;color:white;font-family:Arial,sans-serif}
+#city{position:fixed;inset:0}
+header{position:fixed;z-index:2;top:15px;left:0;right:0;text-align:center;pointer-events:none}
+h1{margin:0;font-size:clamp(22px,4vw,36px);text-shadow:0 2px 8px #000}
+header p{margin:8px;font-size:14px}
+.panel{position:fixed;z-index:2;top:115px;left:15px;width:min(310px,calc(100vw - 30px));padding:15px;background:#17283ddd;border:1px solid #ffffff30;border-radius:15px;backdrop-filter:blur(8px)}
+input,button{width:100%;padding:12px;border:0;border-radius:9px;font-size:15px}
+input{margin-bottom:8px;background:#fff;color:#17283c}
+button{background:#27b987;color:white;font-weight:bold;cursor:pointer}
+#count{margin-top:12px;font-weight:bold}
+#message{font-size:13px;color:#cbd8e8;margin-top:8px}
+.hint{position:fixed;z-index:2;bottom:15px;left:0;right:0;text-align:center;color:#dce7f5;font-size:13px;pointer-events:none;text-shadow:0 1px 5px #000}
 </style>
 </head>
 <body>
+<div id="city"></div>
 <header>
 <h1>🏙️ Город подписчиков</h1>
 <p>У каждого жителя будет собственный дом!</p>
 </header>
-<div class="info">
-<div class="counter">🏠 Жителей: <span id="count">0</span></div>
-<div class="counter">🌳 Наш город растёт!</div>
+<div class="panel">
+<input id="search" placeholder="Найти жителя по нику...">
+<button id="find">Найти мой дом</button>
+<div id="count">🏠 Домов в городе: 60</div>
+<div id="message">Нажми на дом, чтобы рассмотреть его</div>
 </div>
-<div id="city"></div>
-<div class="help">🖱️ Зажми мышь и двигай, чтобы вращать город · Колёсико — масштаб</div>
+<div class="hint">🖱️ Вращай город мышкой · Колёсико — приближение · Нажми на дом</div>
 
 <script type="importmap">
 {
- "imports":{
-  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
- }
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
 }
 </script>
 <script type="module">
 import * as THREE from 'three';
-import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-const container=document.getElementById('city');
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x9bd5e7);
-scene.fog=new THREE.Fog(0x9bd5e7,45,100);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x9bc8e8);
+scene.fog = new THREE.Fog(0x9bc8e8, 100, 260);
 
-const camera=new THREE.PerspectiveCamera(45,1,0.1,200);
-camera.position.set(24,25,30);
+const camera = new THREE.PerspectiveCamera(50, innerWidth/innerHeight, 0.1, 500);
+camera.position.set(65, 65, 75);
 
-const renderer=new THREE.WebGLRenderer({antialias:true});
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth, innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.outputColorSpace=THREE.SRGBColorSpace;
-container.appendChild(renderer.domElement);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.getElementById('city').appendChild(renderer.domElement);
 
-const controls=new OrbitControls(camera,renderer.domElement);
-controls.enableDamping=true;
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.maxPolarAngle = Math.PI/2.05;
+controls.minDistance = 15;
+controls.maxDistance = 150;
 controls.target.set(0,0,0);
-controls.maxPolarAngle=Math.PI/2.05;
-controls.minDistance=10;
-controls.maxDistance=65;
 
-scene.add(new THREE.HemisphereLight(0xffffff,0x71865c,2));
-const sun=new THREE.DirectionalLight(0xffffff,2.2);
-sun.position.set(-15,30,18);
-sun.castShadow=true;
+scene.add(new THREE.HemisphereLight(0xffffff,0x55705a,2));
+const sun = new THREE.DirectionalLight(0xffffff,2.5);
+sun.position.set(50,90,40);
+sun.castShadow = true;
 sun.shadow.mapSize.set(2048,2048);
 scene.add(sun);
 
-function material(color){return new THREE.MeshStandardMaterial({color,roughness:.85})}
-const grass=material(0x79b96a);
-const road=material(0x414c59);
-const line=material(0xf4df9b);
-const water=material(0x35a9d2);
-const trunk=material(0x80502e);
-const leaves=[0x398c50,0x55a95d,0x287a48].map(material);
-const houseColors=[0xf2bd78,0xe98270,0x8db6e8,0xe9d889,0xb69adf,0x83c9ad];
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(240,240),
+  new THREE.MeshStandardMaterial({color:0x70a96c})
+);
+ground.rotation.x=-Math.PI/2;
+ground.receiveShadow=true;
+scene.add(ground);
 
-function block(w,h,d,x,y,z,mat){
- const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
- mesh.position.set(x,y+h/2,z);
- mesh.castShadow=true;mesh.receiveShadow=true;
- scene.add(mesh);return mesh;
-}
-
-block(52,.5,52,0,-.5,0,grass);
-
-// Roads
-block(5,.08,52,0,.01,0,road);
-block(52,.08,5,0,.02,0,road);
-for(let i=-23;i<=23;i+=4){
- block(.12,.02,.65,0,.07,i,line);
- block(.65,.02,.12,i,.08,0,line);
-}
-
-// Lake
-const lake=new THREE.Mesh(new THREE.BoxGeometry(10,.12,7),water);
-lake.position.set(15,.1,15);lake.receiveShadow=true;scene.add(lake);
-
-// Houses in four districts
-for(let x=-18;x<=18;x+=9){
- for(let z=-18;z<=18;z+=9){
-  if(Math.abs(x)<4||Math.abs(z)<4)continue;
-  if(x>9&&z>9)continue;
-  const color=houseColors[Math.floor(Math.random()*houseColors.length)];
-  const width=3+Math.random()*1.2;
-  const depth=3+Math.random()*1.2;
-  const height=2.5+Math.random()*3;
-  block(width,height,depth,x,0,z,material(color));
-  // Roof
-  const roof=new THREE.Mesh(
-   new THREE.ConeGeometry(width*.78,.95,4),
-   material(0x914e43)
+function box(w,h,d,color,x,y,z){
+  const mesh=new THREE.Mesh(
+    new THREE.BoxGeometry(w,h,d),
+    new THREE.MeshStandardMaterial({color,roughness:.8})
   );
-  roof.position.set(x,height+.47,z);
+  mesh.position.set(x,y,z);
+  mesh.castShadow=true;
+  mesh.receiveShadow=true;
+  scene.add(mesh);
+  return mesh;
+}
+
+// Дороги
+for(let i=-100;i<=100;i+=40){
+  box(240,.12,9,0x424b55,0,.07,i);
+  box(9,.12,240,0x424b55,i,.08,0);
+}
+
+// Разметка дорог
+for(let i=-110;i<=110;i+=12){
+  box(4,.03,.22,0xf5e7a3,0,.15,i);
+  box(.22,.03,4,0xf5e7a3,i,.15,0);
+}
+
+const houses=[];
+const colors=[0xf1b36c,0xe9e1d0,0x8db7d9,0xd78e88,0xb6c99b,0xc3a3d8];
+
+function makeHouse(x,z,index){
+  const color=colors[index%colors.length];
+  const group=new THREE.Group();
+  const base=new THREE.Mesh(
+    new THREE.BoxGeometry(7,5,7),
+    new THREE.MeshStandardMaterial({color})
+  );
+  base.position.y=2.5;
+  base.castShadow=true;
+  base.receiveShadow=true;
+  group.add(base);
+
+  const roof=new THREE.Mesh(
+    new THREE.ConeGeometry(5.5,3.5,4),
+    new THREE.MeshStandardMaterial({color:0x75463b})
+  );
+  roof.position.y=6.7;
   roof.rotation.y=Math.PI/4;
-  roof.castShadow=true;scene.add(roof);
-  // Door
-  block(.65,1.25,.12,x,.02,z+depth/2+.07,material(0x65402d));
-  // Windows
-  const win=material(0xaee8f5);
-  block(.65,.65,.1,x-width*.27,1.45,z+depth/2+.08,win);
-  block(.65,.65,.1,x+width*.27,1.45,z+depth/2+.08,win);
- }
+  roof.castShadow=true;
+  group.add(roof);
+
+  const door=new THREE.Mesh(
+    new THREE.BoxGeometry(1.2,2.5,.15),
+    new THREE.MeshStandardMaterial({color:0x593b2b})
+  );
+  door.position.set(0,1.25,3.58);
+  group.add(door);
+
+  for(const wx of [-2,2]){
+    const window=new THREE.Mesh(
+      new THREE.BoxGeometry(1.2,1.2,.15),
+      new THREE.MeshStandardMaterial({color:0x9ee5f5,metalness:.2,roughness:.2})
+    );
+    window.position.set(wx,3.2,3.58);
+    group.add(window);
+  }
+
+  group.position.set(x,0,z);
+  group.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+  scene.add(group);
+  group.userData={nickname:"resident"+(index+1),number:index+1};
+  houses.push(group);
 }
 
-// Trees
-function tree(x,z){
- block(.35,1,.35,x,0,z,trunk);
- const crown=new THREE.Mesh(
-  new THREE.SphereGeometry(1.05,10,8),
-  leaves[Math.floor(Math.random()*leaves.length)]
- );
- crown.position.set(x,1.8,z);
- crown.castShadow=true;scene.add(crown);
-}
-for(let i=0;i<55;i++){
- const x=(Math.random()-.5)*46;
- const z=(Math.random()-.5)*46;
- if(Math.abs(x)<5||Math.abs(z)<5)continue;
- if(x>9&&z>9)continue;
- tree(x,z);
+function makeTree(x,z){
+  const trunk=new THREE.Mesh(
+    new THREE.CylinderGeometry(.35,.5,3,7),
+    new THREE.MeshStandardMaterial({color:0x765034})
+  );
+  trunk.position.set(x,1.5,z);
+  trunk.castShadow=true;
+  scene.add(trunk);
+
+  const leaves=new THREE.Mesh(
+    new THREE.SphereGeometry(2.2,9,8),
+    new THREE.MeshStandardMaterial({color:0x287a43})
+  );
+  leaves.position.set(x,4,z);
+  leaves.castShadow=true;
+  scene.add(leaves);
 }
 
-// Park benches and little paths
-const path=material(0xd8c49b);
-block(5,.08,1.2,-13,.04,13,path);
-block(1.2,.08,5,-13,.04,13,path);
-block(5,.08,1.2,13,.04,-13,path);
-
-// City sign
-const sign=material(0x183a54);
-block(5,2,.35,0,0,-23,sign);
-
-function resize(){
- const w=container.clientWidth,h=container.clientHeight;
- camera.aspect=w/h;camera.updateProjectionMatrix();
- renderer.setSize(w,h);
+// 60 домов в кварталах
+let index=0;
+for(let row=-2;row<=2;row++){
+  for(let col=-2;col<=2;col++){
+    for(let a=0;a<2;a++){
+      for(let b=0;b<2;b++){
+        const x=col*40+(a?10:-10);
+        const z=row*40+(b?10:-10);
+        makeHouse(x,z,index++);
+        makeTree(x+7,z+5);
+      }
+    }
+  }
 }
-window.addEventListener('resize',resize);
-resize();
+
+// Центральный парк
+const park=new THREE.Mesh(
+  new THREE.CircleGeometry(13,40),
+  new THREE.MeshStandardMaterial({color:0x4e9d63})
+);
+park.rotation.x=-Math.PI/2;
+park.position.y=.12;
+scene.add(park);
+
+const water=new THREE.Mesh(
+  new THREE.CircleGeometry(5,40),
+  new THREE.MeshStandardMaterial({color:0x4da9d8,roughness:.25})
+);
+water.rotation.x=-Math.PI/2;
+water.position.set(0,.2,0);
+scene.add(water);
+
+// Выбор дома мышкой
+const raycaster=new THREE.Raycaster();
+const mouse=new THREE.Vector2();
+let selected=null;
+
+renderer.domElement.addEventListener('click',event=>{
+  mouse.x=(event.clientX/innerWidth)*2-1;
+  mouse.y=-(event.clientY/innerHeight)*2+1;
+  raycaster.setFromCamera(mouse,camera);
+  const hits=raycaster.intersectObjects(scene.children,true);
+  let object=hits.find(hit=>hit.object.parent?.userData?.nickname)?.object.parent;
+  if(!object) object=hits.find(hit=>hit.object.userData?.nickname)?.object;
+  if(object?.userData?.nickname){
+    selected=object;
+    document.getElementById('message').textContent=
+      '🏡 Дом жителя: '+object.userData.nickname;
+    controls.target.copy(object.position);
+  }
+});
+
+// Поиск жителя
+function findHouse(){
+  const value=document.getElementById('search').value.trim().toLowerCase();
+  const house=houses.find(h=>h.userData.nickname.toLowerCase()===value);
+  if(!house){
+    document.getElementById('message').textContent=
+      'Пока такого жителя нет. Попробуй resident1, resident2 и так далее.';
+    return;
+  }
+  selected=house;
+  controls.target.copy(house.position);
+  camera.position.set(house.position.x+18,18,house.position.z+22);
+  document.getElementById('message').textContent=
+    '🏡 Найден дом: '+house.userData.nickname;
+}
+document.getElementById('find').addEventListener('click',findHouse);
+document.getElementById('search').addEventListener('keydown',e=>{
+  if(e.key==='Enter') findHouse();
+});
+
+document.getElementById('count').textContent='🏠 Домов в городе: '+houses.length;
 
 function animate(){
- requestAnimationFrame(animate);
- controls.update();
- renderer.render(scene,camera);
+  requestAnimationFrame(animate);
+  controls.update();
+  renderer.render(scene,camera);
 }
 animate();
+
+addEventListener('resize',()=>{
+  camera.aspect=innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+});
 </script>
 </body>
 </html>
