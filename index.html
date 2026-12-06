@@ -44,6 +44,12 @@ footer{text-align:center;padding:10px;font-size:13px;color:#c5d0e8}
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+  import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+const SUPABASE_URL = 'https://swaqvyoqvvzjzomjyexl.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_GcaCvN0UE1tOBQjtS7gONA_iqENfJbg';
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 const container = document.getElementById('scene');
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x9bd9ed);
