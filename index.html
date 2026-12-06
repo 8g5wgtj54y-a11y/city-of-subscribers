@@ -152,19 +152,45 @@ const lamp=new THREE.Mesh(new THREE.SphereGeometry(0.3,8,8),material(0xffed9b));
 lamp.position.set(5,3.1,i);scene.add(lamp);
 }
 
-function findHouse(){
-const value=document.getElementById('nickname').value.trim();
-const message=document.getElementById('message');
-if(!value){message.textContent='Сначала введи свой никнейм.';return;}
-const number=value.toLowerCase().split('').reduce((a,c)=>a+c.charCodeAt(0),0);
-const h=houses[number%houses.length];
-controls.target.set(h.x,1,h.z);
-camera.position.set(h.x+9,8,h.z+11);
-message.textContent='🏡 Для демонстрации найден участок для @'+value+'. Общая база пока не подключена.';
+  async function findHouse() {
+  const value = document.getElementById('nickname').value.trim();
+  const message = document.getElementById('message');
+
+  if (!value) {
+    message.textContent = 'Сначала введи свой Instagram-никнейм!';
+    return;
+  }
+
+  try {
+    const { data, error } = await supabase
+      .from('residents')
+      .select('*')
+      .ilike('instagram_username', value.replace(/^@/, ''))
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (!data) {
+      message.textContent = 'Такой житель пока не найден. Проверь никнейм!';
+      return;
+    }
+
+    controls.target.set(data.house_x, 1, data.house_z);
+    camera.position.set(data.house_x + 9, 8, data.house_z + 11);
+
+    message.textContent = '🏡 Дом найден! Добро пожаловать, ' +
+      (data.display_name || data.instagram_username) + '!';
+
+  } catch (error) {
+    console.error(error);
+    message.textContent = 'Ошибка подключения к базе данных.';
+  }
 }
+
 window.findHouse = findHouse;
-document.getElementById('nickname').addEventListener('keydown',e=>{
-if(e.key==='Enter')findHouse();
+
+document.getElementById('nickname').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') findHouse();
 });
 
 function animate(){
